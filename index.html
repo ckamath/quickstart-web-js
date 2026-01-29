@@ -1,315 +1,881 @@
-<!doctype html>
-<html lang="en-us">
-  <head>
-    <meta charset="utf-8">
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0"/>    
-    <title>DeepAR</title>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Word Match 3D</title>
     <style>
-
-      canvas.deepar { 
-        border: 0px none; 
-        background-color: black; 
-        display: block; 
-        margin: auto; 
-        -webkit-tap-highlight-color: rgba(0,0,0,0);
-      }
-
-      body {
-        margin: 0px;
-        padding: 0px;        
-      }
-
-
-      #loader-wrapper {
-        position: fixed;
-        top: 0px;
-        left: 0px;
-        width: 100%;
-        height: 100%;
-        background-color: #fff;
-        text-align: center;
-      }
-
-      .loader {
-
-        display: inline-block;
-        position: relative;
-        top: 42%;
-        z-index: 1000;
-
-        width: 90px;
-        height: 90px;
-        margin: auto;
-        background-color: #00f;
-
-        border-radius: 100%;  
-        -webkit-animation: sk-scaleout 1.5s infinite ease-in-out;
-        animation: sk-scaleout 1.5s infinite ease-in-out;
-      }
-
-      @-webkit-keyframes sk-scaleout {
-        0% { -webkit-transform: scale(0) }
-        100% {
-          -webkit-transform: scale(1.0);
-          opacity: 0;
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
         }
-      }
 
-      @keyframes sk-scaleout {
-        0% { 
-          -webkit-transform: scale(0);
-          transform: scale(0);
-        } 100% {
-          -webkit-transform: scale(1.0);
-          transform: scale(1.0);
-          opacity: 0;
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            overflow: hidden;
+            user-select: none;
         }
-      }
 
-      .effect-carousel {
-        position: fixed !important;
-        width: 100%;
-        height: 130px;
-        bottom: 0px;
-        z-index: 999999;
-        background-color: rgba(255, 255, 255, 0.7);
-      }
-
-      .thumb {
-        margin-top: 15px;
-        margin-bottom: 15px;
-        margin-right: auto;
-        margin-left: auto;
-        position: relative;
-        opacity: 0.8;
-        transition: all 300ms ease;
-        height: 100px;
-      }
-
-      .slick-center .thumb {
-        -moz-transform: scale(1.3);
-        -ms-transform: scale(1.3);
-        -o-transform: scale(1.3);
-        -webkit-transform: scale(1.3);
-        color: #e67e22;
-        opacity: 1;
-        transform: scale(1.3);
-      }
-      .slick-slide {
-        width: 130px;
-      }
-
-      #recording-btn {
-        position: fixed;
-        top: 0px;
-        left: 0px;
-        width: 200px;
-        height: 80px;
-        z-index: 99999;
-      }
-
-    </style>
-    <link rel="stylesheet" type="text/css" href="//cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.css"/>
-
-  </head>
-  <body>
-
-    <button id="recording-btn">Start/stop video recording</button>
-
-    <canvas class="deepar" id="deepar-canvas" oncontextmenu="event.preventDefault()"></canvas>
-    <div id="loader-wrapper">
-    <span class="loader"></span></span>
-    </div>
-
-    <div class="effect-carousel">
-      <div><img class="thumb" src="thumbs/galaxy.png"></div>
-      <div><img class="thumb" src="thumbs/aviators.png"></div>
-      <div><img class="thumb" src="thumbs/beard.png"></div>
-      <div><img class="thumb" src="thumbs/dalmatian.png"></div>
-      <div><img class="thumb" src="thumbs/flowers.png"></div>
-      <div><img class="thumb" src="thumbs/koala.png"></div>
-      <div><img class="thumb" src="thumbs/lion.png"></div>
-      <div><img class="thumb" src="thumbs/teddy_cigar.png"></div>
-    </div>
-
-
-    <script type="text/javascript" src="//code.jquery.com/jquery-1.11.0.min.js"></script>
-    <script type="text/javascript" src="//code.jquery.com/jquery-migrate-1.2.1.min.js"></script>
-    <script type="text/javascript" src="//cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.min.js"></script>
-    <script type="text/javascript" src="lib/deepar.js"></script>
-    <script type="text/javascript">
-
-      var canvasHeight = window.innerHeight;
-      var canvasWidth = window.innerWidth;
-      
-      // desktop, the width of the canvas is 0.66 * window height and on mobile it's fullscreen
-      if (window.innerWidth > window.innerHeight) {
-        canvasWidth = Math.floor(window.innerHeight*0.66);
-      }
-
-      var deepAR = DeepAR({ 
-        canvasWidth: canvasWidth, 
-        canvasHeight: canvasHeight,
-        licenseKey: 'aa6c395bd3d94bfb97874c48a46ca743e13409b9e3fa995e2e97dcbf70ac257e41ae933470e6eb56',
-        canvas: document.getElementById('deepar-canvas'),
-        numberOfFaces: 1,
-        libPath: './lib',
-        segmentationInfoZip: 'segmentation.zip',
-        onInitialize: function() {
-          // start video immediately after the initalization, mirror = true
-          deepAR.startVideo(true);
-
-          // or we can setup the video element externally and call deepAR.setVideoElement (see startExternalVideo function below)
-
-          deepAR.switchEffect(0, 'slot', './effects/background_segmentation', function() {
-            // effect loaded
-          });
+        #game-container {
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
         }
-      });
 
-      deepAR.onCameraPermissionAsked = function() {
-        console.log('camera permission asked');
-      };
-
-      deepAR.onCameraPermissionGranted = function() {
-        console.log('camera permission granted');
-      };
-
-      deepAR.onCameraPermissionDenied = function() {
-        console.log('camera permission denied');
-      };
-
-      deepAR.onScreenshotTaken = function(photo) {
-        console.log('screenshot taken');
-      };
-
-      deepAR.onImageVisibilityChanged = function(visible) {
-        console.log('image visible', visible);
-      };
-
-      deepAR.onFaceVisibilityChanged = function(visible) {
-        console.log('face visible', visible);
-      };
-
-      deepAR.onVideoStarted = function() {
-        var loaderWrapper = document.getElementById('loader-wrapper');
-        loaderWrapper.style.display = 'none';
-      };
-
-      deepAR.downloadFaceTrackingModel('lib/models-68-extreme.bin');
-
-      let isRecording = false;
-      document.getElementById('recording-btn').onclick = function(e) {
-        if(!isRecording) {
-          isRecording = true;
-          deepAR.startVideoRecording();
-          console.log("Recording started!");
-        } else {
-          deepAR.finishVideoRecording(function(video) {
-            window.open(URL.createObjectURL(video), '_blank').focus();
-            console.log("Recording finished!");
-            isRecording = false;
-          });
+        /* Header */
+        #header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background: rgba(0, 0, 0, 0.3);
+            color: white;
+            z-index: 100;
         }
-      };
 
-      // Store video objects for cleanup
-      var videoObjects = {};
+        #header h1 {
+            font-size: 1.5rem;
+            background: linear-gradient(90deg, #e94560, #ff6b6b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
 
-      function startExternalVideo() {
-        cleanupVideoObjects();
-        // create video element
-        var video = document.createElement('video');
-        video.muted = true;
-        video.loop = true;
-        video.controls = true;
-        video.setAttribute('playsinline', 'playsinline');
-        video.style.width = '100%';
-        video.style.height = '100%';
+        .stat {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1.1rem;
+        }
 
-        // put it somewhere in the DOM
-        var videoContainer = document.createElement('div');
-        videoContainer.appendChild(video);
-        videoContainer.style.width = '1px';
-        videoContainer.style.height = '1px';
-        videoContainer.style.position = 'absolute';
-        videoContainer.style.top = '0px';
-        videoContainer.style.left = '0px';
-        videoContainer.style['z-index'] = '-1';
-        document.body.appendChild(videoContainer);
-  
-        videoObjects.videoContainer = videoContainer;
-        videoObjects.video = video;
-          
-        navigator.mediaDevices.getUserMedia({video: true}).then(function(stream) {
-          try {
-            video.srcObject = stream;
-          } catch (error) {
-            video.src = URL.createObjectURL(stream);
-          }
-          setTimeout(function() {
-            video.play();
-          }, 50);
-        }).catch(function(error) {
-            console.log('error in video play:', error);
-        });
+        .stat-icon {
+            font-size: 1.3rem;
+        }
 
-        // tell the DeepAR SDK about our new video element
-        deepAR.setVideoElement(video, true);
-          
-        var loaderWrapper = document.getElementById('loader-wrapper');
-        loaderWrapper.style.display = 'none';
-      }
+        #level-display {
+            background: linear-gradient(135deg, #e94560, #ff6b6b);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
 
-      function cleanupVideoObjects() {
-        if (videoObjects.length > 0){  
-            videoObjects.videoContainer.parentNode.removeChild(videoObjects.videoContainer);
-            videoObjects.videoContainer = null;
-            if (videoObjects.video.srcObject) {
-              //getUserMedia starts a stream, all tracks on all streams need to be stoppedbefore calling getUserMedia again
-              videoObjects.video.srcObject.getTracks().forEach(track => track.stop())
+        /* Game Area */
+        #game-area {
+            flex: 1;
+            position: relative;
+            perspective: 1000px;
+            overflow: hidden;
+        }
+
+        #words-container {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+        }
+
+        /* Word Tiles */
+        .word-tile {
+            position: absolute;
+            padding: 12px 20px;
+            background: linear-gradient(145deg, #ffffff, #e6e6e6);
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #333;
+            cursor: pointer;
+            box-shadow:
+                0 4px 15px rgba(0, 0, 0, 0.3),
+                0 2px 5px rgba(0, 0, 0, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.8);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            transform-style: preserve-3d;
+            backface-visibility: hidden;
+        }
+
+        .word-tile:hover {
+            transform: translateZ(20px) scale(1.05);
+            box-shadow:
+                0 8px 25px rgba(0, 0, 0, 0.4),
+                0 4px 10px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.8);
+        }
+
+        .word-tile.selected {
+            transform: translateZ(30px) scale(1.1);
+            background: linear-gradient(145deg, #e94560, #ff6b6b);
+            color: white;
+            box-shadow:
+                0 0 20px rgba(233, 69, 96, 0.5),
+                0 8px 25px rgba(0, 0, 0, 0.4);
+        }
+
+        .word-tile.matched {
+            animation: matchPop 0.5s ease forwards;
+        }
+
+        .word-tile.collecting {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 1000 !important;
+        }
+
+        @keyframes matchPop {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.3); opacity: 0.8; }
+            100% { transform: scale(0); opacity: 0; }
+        }
+
+        /* Collection Tray */
+        #tray-container {
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+            padding: 15px 20px;
+            border-top: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        #collection-tray {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            min-height: 60px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 10px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .tray-slot {
+            width: 70px;
+            height: 50px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px dashed rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .tray-slot.filled {
+            background: linear-gradient(145deg, #ffffff, #e6e6e6);
+            border: none;
+            color: #333;
+            font-weight: 600;
+            font-size: 0.9rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .tray-slot.match-highlight {
+            animation: matchHighlight 0.3s ease;
+        }
+
+        @keyframes matchHighlight {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); background: #4ade80; }
+        }
+
+        /* Overlays */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .overlay h2 {
+            font-size: 3rem;
+            color: white;
+            margin-bottom: 20px;
+            text-shadow: 0 0 20px rgba(233, 69, 96, 0.8);
+        }
+
+        .overlay p {
+            color: #aaa;
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+        }
+
+        .btn {
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #e94560, #ff6b6b);
+            color: white;
+            box-shadow: 0 5px 20px rgba(233, 69, 96, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(233, 69, 96, 0.6);
+        }
+
+        /* Game Over specific */
+        #game-over-overlay .stats {
+            display: flex;
+            gap: 40px;
+            margin-bottom: 30px;
+        }
+
+        #game-over-overlay .stat-box {
+            text-align: center;
+        }
+
+        #game-over-overlay .stat-value {
+            font-size: 2.5rem;
+            color: #e94560;
+            font-weight: bold;
+        }
+
+        #game-over-overlay .stat-label {
+            color: #888;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Start Screen */
+        #start-overlay {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        #start-overlay h1 {
+            font-size: 4rem;
+            background: linear-gradient(90deg, #e94560, #ff6b6b, #ffd166);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        #start-overlay .subtitle {
+            color: #888;
+            margin-bottom: 40px;
+            font-size: 1.3rem;
+        }
+
+        #start-overlay .instructions {
+            max-width: 400px;
+            text-align: left;
+            margin-bottom: 40px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+        }
+
+        #start-overlay .instructions h3 {
+            color: #e94560;
+            margin-bottom: 15px;
+        }
+
+        #start-overlay .instructions li {
+            color: #ccc;
+            margin-bottom: 10px;
+            list-style: none;
+            padding-left: 25px;
+            position: relative;
+        }
+
+        #start-overlay .instructions li::before {
+            content: "→";
+            position: absolute;
+            left: 0;
+            color: #e94560;
+        }
+
+        /* Particles */
+        .particle {
+            position: fixed;
+            pointer-events: none;
+            border-radius: 50%;
+            animation: particleFade 1s ease forwards;
+        }
+
+        @keyframes particleFade {
+            0% {
+                transform: translate(0, 0) scale(1);
+                opacity: 1;
             }
-            videoObjects.video.pause();
-            videoObjects = {};
+            100% {
+                transform: translate(var(--tx), var(--ty)) scale(0);
+                opacity: 0;
+            }
         }
-      }
 
-      // Position the carousel to cover the canvas
-      if (window.innerWidth > window.innerHeight) {
-        var width = Math.floor(window.innerHeight*0.66);
-        var carousel = document.getElementsByClassName('effect-carousel')[0];
-        carousel.style.width = width + 'px';
-        carousel.style.marginLeft = (window.innerWidth-width)/2 + "px";
-      }
+        /* Combo display */
+        #combo-display {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 3rem;
+            font-weight: bold;
+            color: #ffd166;
+            text-shadow: 0 0 30px rgba(255, 209, 102, 0.8);
+            pointer-events: none;
+            opacity: 0;
+            z-index: 500;
+        }
 
+        #combo-display.show {
+            animation: comboShow 0.8s ease forwards;
+        }
 
-      $(document).ready(function() {
-        $('.effect-carousel').slick({
-          slidesToShow: 1,
-          centerMode: true,
-          focusOnSelect: true,
-          arrows: false,
-          accessibility: false,
-          variableWidth: true
+        @keyframes comboShow {
+            0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+            20% { transform: translate(-50%, -50%) scale(1.2); opacity: 1; }
+            80% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+        }
+
+        /* Timer warning */
+        #timer.warning {
+            color: #ff6b6b;
+            animation: timerPulse 0.5s ease infinite;
+        }
+
+        @keyframes timerPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            #header h1 {
+                font-size: 1.2rem;
+            }
+
+            .word-tile {
+                padding: 10px 15px;
+                font-size: 0.9rem;
+            }
+
+            .tray-slot {
+                width: 55px;
+                height: 40px;
+                font-size: 0.8rem !important;
+            }
+
+            #start-overlay h1 {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <div id="header">
+            <h1>Word Match 3D</h1>
+            <div class="stat">
+                <span class="stat-icon">⭐</span>
+                <span id="score">0</span>
+            </div>
+            <div class="stat">
+                <span class="stat-icon">⏱️</span>
+                <span id="timer">60</span>
+            </div>
+            <div id="level-display">Level 1</div>
+        </div>
+
+        <div id="game-area">
+            <div id="words-container"></div>
+        </div>
+
+        <div id="tray-container">
+            <div id="collection-tray">
+                <div class="tray-slot"></div>
+                <div class="tray-slot"></div>
+                <div class="tray-slot"></div>
+                <div class="tray-slot"></div>
+                <div class="tray-slot"></div>
+                <div class="tray-slot"></div>
+                <div class="tray-slot"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="combo-display"></div>
+
+    <!-- Start Overlay -->
+    <div id="start-overlay" class="overlay active">
+        <h1>Word Match 3D</h1>
+        <p class="subtitle">Match words in 3D space!</p>
+        <div class="instructions">
+            <h3>How to Play</h3>
+            <ul>
+                <li>Tap words to collect them in the tray</li>
+                <li>Match 3 identical words to clear them</li>
+                <li>Don't let the tray fill up!</li>
+                <li>Clear all words to advance</li>
+            </ul>
+        </div>
+        <button class="btn btn-primary" id="start-btn">Start Game</button>
+    </div>
+
+    <!-- Level Complete Overlay -->
+    <div id="level-complete-overlay" class="overlay">
+        <h2>Level Complete!</h2>
+        <div class="stats">
+            <div class="stat-box">
+                <div class="stat-value" id="level-score">0</div>
+                <div class="stat-label">Score</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value" id="level-time">0</div>
+                <div class="stat-label">Time Bonus</div>
+            </div>
+        </div>
+        <button class="btn btn-primary" id="next-level-btn">Next Level</button>
+    </div>
+
+    <!-- Game Over Overlay -->
+    <div id="game-over-overlay" class="overlay">
+        <h2>Game Over!</h2>
+        <p id="game-over-reason"></p>
+        <div class="stats">
+            <div class="stat-box">
+                <div class="stat-value" id="final-score">0</div>
+                <div class="stat-label">Final Score</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value" id="final-level">1</div>
+                <div class="stat-label">Level Reached</div>
+            </div>
+        </div>
+        <button class="btn btn-primary" id="restart-btn">Play Again</button>
+    </div>
+
+    <script>
+        // Word lists by category
+        const wordCategories = {
+            animals: ['CAT', 'DOG', 'BIRD', 'FISH', 'BEAR', 'LION', 'WOLF', 'DEER', 'FROG', 'DUCK'],
+            fruits: ['APPLE', 'GRAPE', 'PEACH', 'LEMON', 'MANGO', 'BERRY', 'MELON', 'PLUM', 'PEAR', 'LIME'],
+            colors: ['RED', 'BLUE', 'GREEN', 'PINK', 'GOLD', 'GRAY', 'TEAL', 'CYAN', 'ROSE', 'NAVY'],
+            nature: ['TREE', 'ROCK', 'LAKE', 'RAIN', 'SNOW', 'WIND', 'LEAF', 'SAND', 'WAVE', 'STAR'],
+            food: ['CAKE', 'SOUP', 'RICE', 'BREAD', 'PIZZA', 'SALAD', 'STEAK', 'TACO', 'PASTA', 'SUSHI'],
+            tech: ['CODE', 'DATA', 'CHIP', 'BYTE', 'LINK', 'NODE', 'FILE', 'LOOP', 'HASH', 'SYNC']
+        };
+
+        // Game state
+        let gameState = {
+            level: 1,
+            score: 0,
+            timeLeft: 60,
+            timerInterval: null,
+            tiles: [],
+            tray: [],
+            maxTraySize: 7,
+            matchCount: 3,
+            combo: 0,
+            isPlaying: false
+        };
+
+        // DOM Elements
+        const wordsContainer = document.getElementById('words-container');
+        const collectionTray = document.getElementById('collection-tray');
+        const scoreDisplay = document.getElementById('score');
+        const timerDisplay = document.getElementById('timer');
+        const levelDisplay = document.getElementById('level-display');
+        const comboDisplay = document.getElementById('combo-display');
+
+        // Overlays
+        const startOverlay = document.getElementById('start-overlay');
+        const levelCompleteOverlay = document.getElementById('level-complete-overlay');
+        const gameOverOverlay = document.getElementById('game-over-overlay');
+
+        // Initialize game
+        function init() {
+            document.getElementById('start-btn').addEventListener('click', startGame);
+            document.getElementById('next-level-btn').addEventListener('click', nextLevel);
+            document.getElementById('restart-btn').addEventListener('click', restartGame);
+        }
+
+        function startGame() {
+            startOverlay.classList.remove('active');
+            gameState = {
+                level: 1,
+                score: 0,
+                timeLeft: 60,
+                timerInterval: null,
+                tiles: [],
+                tray: [],
+                maxTraySize: 7,
+                matchCount: 3,
+                combo: 0,
+                isPlaying: true
+            };
+            updateUI();
+            generateLevel();
+            startTimer();
+        }
+
+        function restartGame() {
+            gameOverOverlay.classList.remove('active');
+            startGame();
+        }
+
+        function nextLevel() {
+            levelCompleteOverlay.classList.remove('active');
+            gameState.level++;
+            gameState.timeLeft = Math.max(30, 60 - (gameState.level - 1) * 5); // Less time each level
+            gameState.tray = [];
+            gameState.combo = 0;
+            updateUI();
+            generateLevel();
+            startTimer();
+        }
+
+        function generateLevel() {
+            wordsContainer.innerHTML = '';
+            gameState.tiles = [];
+
+            // Get words for this level
+            const categories = Object.keys(wordCategories);
+            const category = categories[(gameState.level - 1) % categories.length];
+            const words = wordCategories[category];
+
+            // Calculate number of word pairs based on level
+            const numPairs = Math.min(4 + gameState.level, 8);
+            const selectedWords = [];
+
+            // Select random words
+            const shuffledWords = [...words].sort(() => Math.random() - 0.5);
+            for (let i = 0; i < numPairs; i++) {
+                const word = shuffledWords[i % shuffledWords.length];
+                // Add 3 of each word (to make matches possible)
+                for (let j = 0; j < 3; j++) {
+                    selectedWords.push(word);
+                }
+            }
+
+            // Shuffle all words
+            const shuffledTiles = selectedWords.sort(() => Math.random() - 0.5);
+
+            // Get game area dimensions
+            const gameArea = document.getElementById('game-area');
+            const areaWidth = gameArea.offsetWidth;
+            const areaHeight = gameArea.offsetHeight;
+
+            // Create tiles with 3D positioning
+            shuffledTiles.forEach((word, index) => {
+                const tile = createTile(word, index, areaWidth, areaHeight, shuffledTiles.length);
+                gameState.tiles.push(tile);
+            });
+
+            // Clear tray
+            updateTray();
+        }
+
+        function createTile(word, index, areaWidth, areaHeight, totalTiles) {
+            const tile = document.createElement('div');
+            tile.className = 'word-tile';
+            tile.textContent = word;
+            tile.dataset.word = word;
+            tile.dataset.index = index;
+
+            // Calculate position with some overlap/stacking
+            const cols = Math.ceil(Math.sqrt(totalTiles));
+            const rows = Math.ceil(totalTiles / cols);
+
+            const cellWidth = (areaWidth - 150) / cols;
+            const cellHeight = (areaHeight - 100) / rows;
+
+            const col = index % cols;
+            const row = Math.floor(index / cols);
+
+            // Add randomness to position
+            const x = 50 + col * cellWidth + (Math.random() - 0.5) * cellWidth * 0.5;
+            const y = 30 + row * cellHeight + (Math.random() - 0.5) * cellHeight * 0.3;
+
+            // 3D depth (z-index and visual transforms)
+            const depth = Math.random();
+            const z = depth * 100;
+            const scale = 0.8 + depth * 0.4;
+
+            tile.style.left = `${x}px`;
+            tile.style.top = `${y}px`;
+            tile.style.zIndex = Math.floor(depth * 100);
+            tile.style.transform = `translateZ(${z}px) scale(${scale}) rotateX(${(Math.random() - 0.5) * 10}deg) rotateY(${(Math.random() - 0.5) * 10}deg)`;
+
+            // Color variation based on word
+            const hue = (word.charCodeAt(0) * 20) % 360;
+            tile.style.background = `linear-gradient(145deg, hsl(${hue}, 70%, 95%), hsl(${hue}, 60%, 85%))`;
+
+            tile.addEventListener('click', () => selectTile(tile));
+
+            wordsContainer.appendChild(tile);
+
+            return {
+                element: tile,
+                word: word,
+                x: x,
+                y: y,
+                depth: depth
+            };
+        }
+
+        function selectTile(tile) {
+            if (!gameState.isPlaying) return;
+            if (tile.classList.contains('collecting')) return;
+            if (gameState.tray.length >= gameState.maxTraySize) return;
+
+            const word = tile.dataset.word;
+
+            // Animate tile to tray
+            tile.classList.add('collecting');
+
+            // Get tray position
+            const trayRect = collectionTray.getBoundingClientRect();
+            const tileRect = tile.getBoundingClientRect();
+
+            // Find empty slot
+            const emptySlotIndex = gameState.tray.length;
+            const slots = collectionTray.querySelectorAll('.tray-slot');
+            const slotRect = slots[emptySlotIndex].getBoundingClientRect();
+
+            // Calculate movement
+            const dx = slotRect.left - tileRect.left + (slotRect.width - tileRect.width) / 2;
+            const dy = slotRect.top - tileRect.top + (slotRect.height - tileRect.height) / 2;
+
+            tile.style.transform = `translate(${dx}px, ${dy}px) scale(0.6)`;
+
+            setTimeout(() => {
+                // Add to tray
+                gameState.tray.push(word);
+
+                // Remove tile from game area
+                tile.remove();
+                gameState.tiles = gameState.tiles.filter(t => t.element !== tile);
+
+                // Update tray display
+                updateTray();
+
+                // Check for matches
+                checkMatches();
+
+                // Check game state
+                checkGameState();
+            }, 400);
+        }
+
+        function updateTray() {
+            const slots = collectionTray.querySelectorAll('.tray-slot');
+
+            // Group words by type for visual sorting
+            const sortedTray = [...gameState.tray].sort();
+
+            slots.forEach((slot, index) => {
+                if (index < sortedTray.length) {
+                    slot.textContent = sortedTray[index];
+                    slot.classList.add('filled');
+                } else {
+                    slot.textContent = '';
+                    slot.classList.remove('filled');
+                }
+            });
+        }
+
+        function checkMatches() {
+            // Count occurrences of each word
+            const wordCounts = {};
+            gameState.tray.forEach(word => {
+                wordCounts[word] = (wordCounts[word] || 0) + 1;
+            });
+
+            // Find matches (3 of the same)
+            let matchFound = false;
+            for (const word in wordCounts) {
+                if (wordCounts[word] >= gameState.matchCount) {
+                    matchFound = true;
+
+                    // Remove matched words from tray
+                    let removeCount = gameState.matchCount;
+                    gameState.tray = gameState.tray.filter(w => {
+                        if (w === word && removeCount > 0) {
+                            removeCount--;
+                            return false;
+                        }
+                        return true;
+                    });
+
+                    // Score with combo multiplier
+                    gameState.combo++;
+                    const points = 100 * gameState.combo;
+                    gameState.score += points;
+
+                    // Show combo
+                    if (gameState.combo > 1) {
+                        showCombo(gameState.combo);
+                    }
+
+                    // Create particles
+                    createMatchParticles();
+
+                    updateUI();
+
+                    // Highlight matching slots
+                    const slots = collectionTray.querySelectorAll('.tray-slot.filled');
+                    slots.forEach(slot => {
+                        if (slot.textContent === word) {
+                            slot.classList.add('match-highlight');
+                            setTimeout(() => slot.classList.remove('match-highlight'), 300);
+                        }
+                    });
+
+                    break;
+                }
+            }
+
+            if (!matchFound) {
+                gameState.combo = 0;
+            }
+
+            updateTray();
+        }
+
+        function showCombo(combo) {
+            comboDisplay.textContent = `${combo}x COMBO!`;
+            comboDisplay.classList.remove('show');
+            void comboDisplay.offsetWidth; // Trigger reflow
+            comboDisplay.classList.add('show');
+        }
+
+        function createMatchParticles() {
+            const colors = ['#e94560', '#ff6b6b', '#ffd166', '#4ade80'];
+            const trayRect = collectionTray.getBoundingClientRect();
+
+            for (let i = 0; i < 15; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.width = `${Math.random() * 10 + 5}px`;
+                particle.style.height = particle.style.width;
+                particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+                particle.style.left = `${trayRect.left + trayRect.width / 2}px`;
+                particle.style.top = `${trayRect.top}px`;
+                particle.style.setProperty('--tx', `${(Math.random() - 0.5) * 200}px`);
+                particle.style.setProperty('--ty', `${-Math.random() * 150 - 50}px`);
+
+                document.body.appendChild(particle);
+
+                setTimeout(() => particle.remove(), 1000);
+            }
+        }
+
+        function checkGameState() {
+            // Check if tray is full (game over)
+            if (gameState.tray.length >= gameState.maxTraySize) {
+                gameOver('Tray is full!');
+                return;
+            }
+
+            // Check if level is complete (no more tiles)
+            if (gameState.tiles.length === 0 && gameState.tray.length === 0) {
+                levelComplete();
+            }
+        }
+
+        function startTimer() {
+            if (gameState.timerInterval) {
+                clearInterval(gameState.timerInterval);
+            }
+
+            gameState.timerInterval = setInterval(() => {
+                gameState.timeLeft--;
+                timerDisplay.textContent = gameState.timeLeft;
+
+                if (gameState.timeLeft <= 10) {
+                    timerDisplay.classList.add('warning');
+                } else {
+                    timerDisplay.classList.remove('warning');
+                }
+
+                if (gameState.timeLeft <= 0) {
+                    gameOver('Time\'s up!');
+                }
+            }, 1000);
+        }
+
+        function stopTimer() {
+            if (gameState.timerInterval) {
+                clearInterval(gameState.timerInterval);
+                gameState.timerInterval = null;
+            }
+        }
+
+        function levelComplete() {
+            stopTimer();
+            gameState.isPlaying = false;
+
+            // Time bonus
+            const timeBonus = gameState.timeLeft * 10;
+            gameState.score += timeBonus;
+
+            document.getElementById('level-score').textContent = gameState.score;
+            document.getElementById('level-time').textContent = `+${timeBonus}`;
+
+            setTimeout(() => {
+                levelCompleteOverlay.classList.add('active');
+            }, 500);
+        }
+
+        function gameOver(reason) {
+            stopTimer();
+            gameState.isPlaying = false;
+
+            document.getElementById('game-over-reason').textContent = reason;
+            document.getElementById('final-score').textContent = gameState.score;
+            document.getElementById('final-level').textContent = gameState.level;
+
+            setTimeout(() => {
+                gameOverOverlay.classList.add('active');
+            }, 500);
+        }
+
+        function updateUI() {
+            scoreDisplay.textContent = gameState.score;
+            timerDisplay.textContent = gameState.timeLeft;
+            levelDisplay.textContent = `Level ${gameState.level}`;
+        }
+
+        // Initialize on load
+        window.addEventListener('load', init);
+
+        // Handle resize
+        window.addEventListener('resize', () => {
+            if (gameState.isPlaying && gameState.tiles.length > 0) {
+                // Regenerate level on resize to reposition tiles
+                generateLevel();
+            }
         });
-
-        var effects = [
-          './effects/background_segmentation',
-          './effects/aviators',
-          './effects/beard',
-          './effects/dalmatian',
-          './effects/flowers',
-          './effects/koala',
-          './effects/lion',
-          './effects/teddycigar'
-        ];
-
-        $('.effect-carousel').on('afterChange', function(event, slick, currentSlide){
-          deepAR.switchEffect(0, 'slot', effects[currentSlide]);
-        });
-
-      });      
     </script>
-  </body>
+</body>
 </html>
